@@ -1,94 +1,182 @@
 package Day6;
 
 import java.util.Scanner;
-
 import java.sql.*;
 
 public class D6T11 {
-  public static void main(String[] args) {
 
-    Scanner sc = new Scanner(System.in);
+    public static void main(String[] args) {
 
-    String url="jdbc:mysql://localhost:3306/day6";
-    String username="root";
-    String password="password@123";
+        Scanner sc = new Scanner(System.in);
 
-    try{
-       Connection con =DriverManager.getConnection(url,username,password);
-       
+        String url = "jdbc:mysql://localhost:3306/day6";
+        String username = "root";
+        String password = "password@123";
 
-      String query="select * from students";
+        try {
 
-     PreparedStatement ps1=con.prepareStatement(query);
+            Connection con = DriverManager.getConnection(
+                url, username, password
+            );
 
-     ResultSet rs=ps1.executeQuery();
+            String insertquery =
+                "insert into electricity_bills values(?,?,?,?,?)";
 
-     System.out.println("----- ALL STUDENTS-------");
+            PreparedStatement ps = con.prepareStatement(insertquery);
 
-      while (rs.next()) {
+            ps.setInt(1, 101);
+            ps.setString(2, "kis");
+            ps.setInt(3, 123);
+            ps.setDouble(4, 1234);
+            ps.setString(5, "not paid");
+
+            ps.executeUpdate();
+            ps.close();
+
+            String displayquery =
+                "select * from electricity_bills";
+
+            PreparedStatement ps2 =
+                con.prepareStatement(displayquery);
+
+            ResultSet rs = ps2.executeQuery();
+
+            System.out.println("========= ALL BILLS ========");
+
+            while (rs.next()) {
                 System.out.println(
-                    rs.getInt("student_id") + " " +
-                    rs.getString("student_name") + " " +
-                    rs.getString("department") + " " +
-                    rs.getInt("year")
+                    rs.getInt("bill_id") + " " +
+                    rs.getString("customer_name") + " " +
+                    rs.getInt("units_consumed") + " " +
+                    rs.getDouble("amount") + " " +
+                    rs.getString("payment_status")
                 );
             }
 
             rs.close();
-            ps1.close();
-
-             System.out.print("Enter Student ID to delete: ");
-            int id = sc.nextInt();
-
-            String deleteQuery = "DELETE FROM students WHERE student_id=?";
-
-            PreparedStatement ps2=con.prepareStatement(deleteQuery);
-
-            ps2.setInt(1, id);
-
-            int rows=ps2.executeUpdate();
-            if(rows>0){
-              System.out.println("Student deleted success");
-            }else{
-              System.out.println("no student found id:"+id);
-            }
             ps2.close();
 
+            System.out.println("========= SEARCH BILL ========");
 
+            System.out.println("Enter id to display bill");
 
-      String lastquery="select * from students";
+            int id = sc.nextInt();
 
-     PreparedStatement ps3=con.prepareStatement(lastquery);
+            String searchQuery =
+                "select * from electricity_bills where bill_id=?";
 
-     ResultSet rs2=ps3.executeQuery();
+            PreparedStatement ps3 =
+                con.prepareStatement(searchQuery);
 
-     System.out.println("----- ALL STUDENTS-------");
+            ps3.setInt(1, id);
 
-      while (rs2.next()) {
+            ResultSet rs3 = ps3.executeQuery();
+
+            if (rs3.next()) {
                 System.out.println(
-                    rs2.getInt("student_id") + " " +
-                    rs2.getString("student_name") + " " +
-                    rs2.getString("department") + " " +
-                    rs2.getInt("year")
+                    rs3.getInt("bill_id") + " " +
+                    rs3.getString("customer_name") + " " +
+                    rs3.getInt("units_consumed") + " " +
+                    rs3.getDouble("amount") + " " +
+                    rs3.getString("payment_status")
+                );
+            } else {
+                System.out.println("No bill found");
+            }
+
+            rs3.close();
+            ps3.close();
+
+            System.out.println("========= UNPAID BILL ========");
+
+            String unpaidQuery =
+                "select * from electricity_bills where payment_status='not paid'";
+
+            PreparedStatement ps4 =
+                con.prepareStatement(unpaidQuery);
+
+            ResultSet rs4 = ps4.executeQuery();
+
+            while (rs4.next()) {
+                System.out.println(
+                    rs4.getInt("bill_id") + " " +
+                    rs4.getString("customer_name") + " " +
+                    rs4.getDouble("amount")
                 );
             }
 
-              rs2.close();
-              ps3.close();
-              con.close();
-              sc.close();
+            rs4.close();
+            ps4.close();
 
+            System.out.println("========= MORE THAN 300 UNITS ========");
 
+            String moreunitsQuery =
+                "select * from electricity_bills where units_consumed > 300";
 
+            PreparedStatement ps5 =
+                con.prepareStatement(moreunitsQuery);
 
+            ResultSet rs5 = ps5.executeQuery();
 
+            while (rs5.next()) {
+                System.out.println(
+                    rs5.getInt("bill_id") + " " +
+                    rs5.getString("customer_name") + " " +
+                    rs5.getInt("units_consumed")
+                );
+            }
 
+            rs5.close();
+            ps5.close();
 
-    }catch (Exception e)
-    {
-      System.out.println(e);
+            System.out.println("===== AFTER PAYMENT UPDATING =====");
+
+            System.out.println("Enter the id who paid the amount:");
+
+            int paidId = sc.nextInt();
+
+            String updatequery =
+                "update electricity_bills set payment_status='paid' where bill_id=?";
+
+            PreparedStatement ps6 =
+                con.prepareStatement(updatequery);
+
+            ps6.setInt(1, paidId);
+
+            int rows = ps6.executeUpdate();
+
+            if (rows > 0) {
+                System.out.println("Payment updated successfully");
+            } else {
+                System.out.println("Bill ID not found");
+            }
+
+            ps6.close();
+
+            System.out.println("========= TOTAL AMOUNT OF UNPAID BILLS ========");
+
+            String totalunpaid =
+                "select sum(amount) from electricity_bills where payment_status='not paid'";
+
+            PreparedStatement ps7 =
+                con.prepareStatement(totalunpaid);
+
+            ResultSet rs7 = ps7.executeQuery();
+
+            if (rs7.next()) {
+                System.out.println(
+                    "Total Unpaid Amount: " + rs7.getDouble(1)
+                );
+            }
+
+            rs7.close();
+            ps7.close();
+
+            con.close();
+            sc.close();
+
+        } catch (Exception e) {
+            System.out.println(e);
+        }
     }
-  }
-  
 }
-

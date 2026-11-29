@@ -1,26 +1,19 @@
-package Day7;
 import java.util.Scanner;
 import java.sql.*;
-
-
 class Student{
-
-  private int student_id;
+private int student_id;
   private String student_name;
   private int age;
   private String department;
   private String email;
-
-
-  Student(int student_id,String student_name,int age,String department,String email){
+Student(int student_id,String student_name,int age,String department,String email){
     this.student_id=student_id;
     this.student_name=student_name;
     this.age=age;
     this.department=department;
     this.email=email;
   }
-
-  public int getStudent_id() {
+public int getStudent_id() {
     return student_id;
   }
 
@@ -60,25 +53,18 @@ class Student{
     this.email = email;
   }
 }
-
-  class StudentDAO{
-
-    void dataBase(Student ref){
+class StudentDAO{
+void dataBase(Student ref){
     try{
-
-    Connection con=DriverManager.getConnection("jdbc:mysql://localhost:3306/day7","root","password@123");
-
-    PreparedStatement ps=con.prepareStatement("insert into students values(?,?,?,?,?)");
-
-    ps.setInt(1, ref.getStudent_id());
+Connection con=DriverManager.getConnection("jdbc:mysql://localhost:3306/day7","root","password@123");
+PreparedStatement ps=con.prepareStatement("insert into students values(?,?,?,?,?)");
+ps.setInt(1, ref.getStudent_id());
     ps.setString(2, ref.getStudent_name());
     ps.setInt(3, ref.getAge());
     ps.setString(4,ref.getDepartment());
     ps.setString(5,ref.getEmail());
-
-    ps.executeUpdate();
-    ps.close();
-
+  ps.executeUpdate();
+        ps.close();
     PreparedStatement ps1=con.prepareStatement("select * from students");
     ResultSet rs=ps1.executeQuery();
     while(rs.next()){
@@ -93,27 +79,12 @@ class Student{
     rs.close();
     ps1.close();
 
-
-
-
-
-
-    
-
-
-
-
-
     }catch(Exception e){
 
       System.out.println(e + "something went wrong");
     }
-
   }
 }
-
-
-
 public class D7T1 {
   public static void main(String[] args) {
 

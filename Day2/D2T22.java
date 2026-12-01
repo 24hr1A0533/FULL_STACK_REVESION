@@ -1,4 +1,4 @@
-import Day7.SavingsAccount;
+package Day2;
 
 abstract class AbstractBankAccount{
   abstract double calculateInterest();

@@ -1,6 +1,5 @@
 package Day6;
 import java.sql.*;
-import java.util.Scanner;
 
 public class D6T1 {
   public static void main(String[] args) {

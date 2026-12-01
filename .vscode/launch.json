@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Task4Application",
+      "request": "launch",
+      "mainClass": "com.example.task4.Task4Application",
+      "projectName": "task4",
+      "cwd": "${workspaceFolder}/Springboot/task4",
+      "javaExec": "C:\\Program Files\\Java\\jdk-27.0.1.0.3\\bin\\java.exe"
+    }
+  ]
+}

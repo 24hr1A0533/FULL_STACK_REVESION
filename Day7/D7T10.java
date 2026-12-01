@@ -21,8 +21,8 @@ abstract class Vehicle {
     public abstract double calculateRent(int days);
 }
 
-class Car extends Vehicle {
-    public Car(int vehicleId, String vehicleName, String vehicleType,
+class D7T10Car extends Vehicle {
+    public D7T10Car(int vehicleId, String vehicleName, String vehicleType,
                double rentPerDay, String availability) {
         super(vehicleId, vehicleName, vehicleType, rentPerDay, availability);
     }
@@ -135,7 +135,7 @@ public class D7T10 {
 
             VehicleDAO dao = new VehicleDAO(con);
 
-            Car car = new Car(101, "Swift", "Car", 2000, "Available");
+            D7T10Car car = new D7T10Car(101, "Swift", "Car", 2000, "Available");
             Bike bike = new Bike(102, "Pulsar", "Bike", 800, "Available");
             Truck truck = new Truck(103, "Tata Truck", "Truck", 5000, "Available");
 

@@ -1,3 +1,5 @@
+package DAY1;
+
 class Person{
   String name="lohith";
   void displyPerson(){

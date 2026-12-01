@@ -1,8 +1,14 @@
 {
-  "java.debug.settings.onBuildFailureProceed": true,
-  "java.project.referencedLibraries": [
-    "lib/**/*.jar",
-    "c:\\Users\\kings\\OneDrive\\Desktop\\mysql-connector-j-26.10.0.jar"
-  ],
-  "java.compile.nullAnalysis.mode": "automatic"
+  "java.debug.settings.onBuildFailureProceed": false,
+  "java.import.maven.enabled": true,
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.compile.nullAnalysis.mode": "automatic",
+  "java.jdt.ls.java.home": "C:\\Program Files\\Java\\jdk-27.0.1.0.3",
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-27",
+      "path": "C:\\Program Files\\Java\\jdk-27.0.1.0.3",
+      "default": true
+    }
+  ]
 }

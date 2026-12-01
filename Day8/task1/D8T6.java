@@ -1,8 +1,5 @@
 package Day8.task1;
 
-
-package Day8;
-
 import java.util.Scanner;
 
 public class D8T6 {

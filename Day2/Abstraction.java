@@ -1,3 +1,5 @@
+package Day2;
+
 abstract class AbstractVehical{
   abstract void start();
   void run(){

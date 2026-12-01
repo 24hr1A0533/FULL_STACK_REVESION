@@ -234,6 +234,3 @@ public class D8T5 {
         sc.close();
     }
 }
-public class .java {
-  
-}

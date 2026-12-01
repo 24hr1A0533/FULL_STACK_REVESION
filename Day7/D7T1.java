@@ -1,4 +1,5 @@
-import java.util.Scanner;
+package Day7;
+
 import java.sql.*;
 class Student{
 private int student_id;

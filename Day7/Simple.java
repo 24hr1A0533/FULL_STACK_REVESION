@@ -3,7 +3,7 @@ package Day7;
 import java.util.ArrayList;
 import java.util.Iterator;
 
-class Car{
+class SimpleCar{
   int num1;
   int num2;
   int num3;
@@ -11,7 +11,7 @@ class Car{
 }
 
 public class Simple {
-  static  ArrayList<Car> nums=new ArrayList<>();
+  static  ArrayList<SimpleCar> nums=new ArrayList<>();
   public static void main(String[] args) {
     ArrayList <String> foods=new ArrayList<>();
     foods.add("biryani");
@@ -71,7 +71,7 @@ public class Simple {
     System.out.println(foods);
 
 
-    Iterator it=foods.iterator();
+    Iterator<String> it=foods.iterator();
 
 
     while (it.hasNext()) {

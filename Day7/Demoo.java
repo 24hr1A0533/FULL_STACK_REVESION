@@ -1,12 +1,14 @@
+package Day7;
+
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.Iterator;
 
 public class Demoo {
   public static void main(String[] args) {
 
     try{
-      Connection con =DriverManager.getConnection("jdbc:mysql://localhost:3306/navya","root","password@123");
+      try (Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/navya","root","password@123")) {
+        con.isValid(1);
+      }
       System.out.println("connection done");
       //insert 
 

@@ -1,3 +1,5 @@
+package Day2;
+
 class Product{
   String productName;
   int quantity;

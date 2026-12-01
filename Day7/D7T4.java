@@ -2,12 +2,12 @@ package Day7;
 
 import java.sql.*;
 
-class BankAccount {
+class D7T4BankAccount {
     private int accountId;
     private String customerName;
     private double balance;
 
-    public BankAccount(int accountId, String customerName, double balance) {
+    public D7T4BankAccount(int accountId, String customerName, double balance) {
         this.accountId = accountId;
         this.customerName = customerName;
         this.balance = balance;
@@ -34,9 +34,9 @@ class BankAccount {
     }
 }
 
-class SavingsAccount extends BankAccount {
+class D7T4SavingsAccount extends D7T4BankAccount {
 
-    public SavingsAccount(int accountId, String customerName, double balance) {
+    public D7T4SavingsAccount(int accountId, String customerName, double balance) {
         super(accountId, customerName, balance);
     }
 
@@ -47,9 +47,9 @@ class SavingsAccount extends BankAccount {
     }
 }
 
-class CurrentAccount extends BankAccount {
+class D7T4CurrentAccount extends D7T4BankAccount {
 
-    public CurrentAccount(int accountId, String customerName, double balance) {
+    public D7T4CurrentAccount(int accountId, String customerName, double balance) {
         super(accountId, customerName, balance);
     }
 
@@ -60,7 +60,7 @@ class CurrentAccount extends BankAccount {
     }
 }
 
-class DBConnection {
+class D7T4DBConnection {
 
     public static Connection getConnection() throws Exception {
         return DriverManager.getConnection(
@@ -70,15 +70,15 @@ class DBConnection {
     }
 }
 
-class BankAccountDAO {
+class D7T4BankAccountDAO {
 
     Connection con;
 
-    public BankAccountDAO() throws Exception {
-        con = DBConnection.getConnection();
+    public D7T4BankAccountDAO() throws Exception {
+        con = D7T4DBConnection.getConnection();
     }
 
-    public void insertAccount(BankAccount acc, String accountType) throws Exception {
+    public void insertAccount(D7T4BankAccount acc, String accountType) throws Exception {
 
         PreparedStatement ps = con.prepareStatement(
                 "insert into bank_accounts values(?,?,?,?)");
@@ -191,13 +191,13 @@ class BankAccountDAO {
 public class D7T4 {
     public static void main(String[] args) throws Exception {
 
-        SavingsAccount s1 =
-                new SavingsAccount(101, "Kishore", 50000);
+        D7T4SavingsAccount s1 =
+                new D7T4SavingsAccount(101, "Kishore", 50000);
 
-        CurrentAccount c1 =
-                new CurrentAccount(102, "Arjun", 30000);
+        D7T4CurrentAccount c1 =
+                new D7T4CurrentAccount(102, "Arjun", 30000);
 
-        BankAccountDAO dao = new BankAccountDAO();
+        D7T4BankAccountDAO dao = new D7T4BankAccountDAO();
 
         dao.insertAccount(s1, "Savings");
         dao.insertAccount(c1, "Current");

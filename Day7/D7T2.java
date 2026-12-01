@@ -2,8 +2,6 @@ package Day7;
 import java.sql.*;
 import java.util.Scanner;
 
-import Day6.Employee;
-
 
 class employee{
  private  int employeeid;

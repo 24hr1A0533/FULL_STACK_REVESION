@@ -1,6 +1,5 @@
 package Day4;
 
-import java.util.Collection;
 import java.util.TreeSet;
 
 public class D4T10 {

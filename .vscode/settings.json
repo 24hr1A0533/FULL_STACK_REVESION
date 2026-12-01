@@ -3,5 +3,6 @@
   "java.project.referencedLibraries": [
     "lib/**/*.jar",
     "c:\\Users\\kings\\OneDrive\\Desktop\\mysql-connector-j-26.10.0.jar"
-  ]
+  ],
+  "java.compile.nullAnalysis.mode": "automatic"
 }

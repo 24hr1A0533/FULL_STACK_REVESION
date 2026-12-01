@@ -1,8 +1,22 @@
 package Day9;
 
+import java.util.Scanner;
+
 public class T13 {
   public static void main(String[] args) {
-    
+    Scanner sc=new Scanner(System.in);
+    int num1=sc.nextInt();
+    int num2=sc.nextInt();
+    int num3=sc.nextInt();
+
+    if(num2>num1&&num3<num2){
+      System.out.println("B is middle");
+    }else if(num3>num1&& num3<num2){
+      System.out.println("num C is middle");
+    }else {
+      System.out.println("A is middle");
+    }
+
   }
   
 }

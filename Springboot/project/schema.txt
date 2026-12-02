@@ -1,0 +1,13 @@
+database: student_management
+9091
+id
+student_name
+email
+phone_number
+department
+year
+admission_date
+fee_status
+
+
+

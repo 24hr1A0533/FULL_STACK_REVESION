@@ -3,6 +3,20 @@
   "configurations": [
     {
       "type": "java",
+      "name": "Q2",
+      "request": "launch",
+      "mainClass": "Q2",
+      "projectName": "FULL_STACK_REVESION_ffba7665"
+    },
+    {
+      "type": "java",
+      "name": "Q1",
+      "request": "launch",
+      "mainClass": "Q1",
+      "projectName": "FULL_STACK_REVESION_ffba7665"
+    },
+    {
+      "type": "java",
       "name": "Task4Application",
       "request": "launch",
       "mainClass": "com.example.task4.Task4Application",

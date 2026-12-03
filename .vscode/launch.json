@@ -3,6 +3,13 @@
   "configurations": [
     {
       "type": "java",
+      "name": "Q4",
+      "request": "launch",
+      "mainClass": "Day11.Q4",
+      "projectName": "FULL_STACK_REVESION_ffba7665"
+    },
+    {
+      "type": "java",
       "name": "Q1",
       "request": "launch",
       "mainClass": "Day11.Q1",

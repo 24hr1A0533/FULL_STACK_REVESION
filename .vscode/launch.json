@@ -3,6 +3,27 @@
   "configurations": [
     {
       "type": "java",
+      "name": "PenApplication",
+      "request": "launch",
+      "mainClass": "com.example.pen.PenApplication",
+      "projectName": "pen"
+    },
+    {
+      "type": "java",
+      "name": "Q4",
+      "request": "launch",
+      "mainClass": "Q4",
+      "projectName": "FULL_STACK_REVESION_ffba7665"
+    },
+    {
+      "type": "java",
+      "name": "Q3",
+      "request": "launch",
+      "mainClass": "Q3",
+      "projectName": "FULL_STACK_REVESION_ffba7665"
+    },
+    {
+      "type": "java",
       "name": "Q2",
       "request": "launch",
       "mainClass": "Q2",

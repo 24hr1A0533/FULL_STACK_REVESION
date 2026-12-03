@@ -3,6 +3,13 @@
   "configurations": [
     {
       "type": "java",
+      "name": "Q1",
+      "request": "launch",
+      "mainClass": "Day11.Q1",
+      "projectName": "FULL_STACK_REVESION_ffba7665"
+    },
+    {
+      "type": "java",
       "name": "PenApplication",
       "request": "launch",
       "mainClass": "com.example.pen.PenApplication",

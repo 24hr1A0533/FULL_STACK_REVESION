@@ -3,6 +3,13 @@
   "configurations": [
     {
       "type": "java",
+      "name": "FoodApplication",
+      "request": "launch",
+      "mainClass": "com.example.food.FoodApplication",
+      "projectName": "food"
+    },
+    {
+      "type": "java",
       "name": "Q4",
       "request": "launch",
       "mainClass": "Day11.Q4",

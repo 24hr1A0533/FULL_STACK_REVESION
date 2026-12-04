@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room Bookings Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Room Bookings</h1>
+      <p>Manage guest reservations from your Spring Boot API</p>
+    </div>
+    <button class="btn btn-primary" id="addBtn">Add booking</button>
+  </header>
+
+  <main class="container">
+    <!-- Summary cards -->
+    <section class="stats">
+      <div class="stat"><span id="statTotal">0</span><small>Bookings shown</small></div>
+      <div class="stat"><span id="statConfirmed">0</span><small>Confirmed</small></div>
+      <div class="stat"><span id="statGuests">0</span><small>Total guests</small></div>
+    </section>
+
+    <!-- Search tools: GET /api/allOrders, /api/id/{id}, /api/name?name= -->
+    <section class="toolbar">
+      <form id="nameForm" class="tool">
+        <label for="searchName">Search by customer name</label>
+        <div class="row">
+          <input id="searchName" type="text" placeholder="e.g. Priya Sharma">
+          <button class="btn" type="submit">Search</button>
+        </div>
+      </form>
+      <form id="idForm" class="tool">
+        <label for="searchId">Find by booking ID</label>
+        <div class="row">
+          <input id="searchId" type="number" min="1" placeholder="e.g. 3">
+          <button class="btn" type="submit">Find</button>
+        </div>
+      </form>
+      <button class="btn btn-ghost" id="showAllBtn">Show all bookings</button>
+    </section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Customer</th><th>Phone</th><th>Room</th><th>Type</th>
+            <th>Check-in</th><th>Check-out</th><th>Guests</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+      <div id="loader" class="loader hidden"><span class="spinner"></span>Loading…</div>
+      <div id="emptyState" class="empty hidden">
+        <h2>No bookings found</h2>
+        <p>Add a booking or change your search to see results here.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / edit dialog: POST /api/orders, PUT /api/update/{id} -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <form id="orderForm" class="modal-card" novalidate>
+      <h2 id="modalTitle">Add booking</h2>
+      <div class="grid">
+        <div class="field"><label for="customer_name">Customer name</label>
+          <input id="customer_name" required></div>
+        <div class="field"><label for="phone_number">Phone number</label>
+          <input id="phone_number" inputmode="numeric" maxlength="10" required></div>
+        <div class="field"><label for="room_number">Room number</label>
+          <input id="room_number" required></div>
+        <div class="field"><label for="room_type">Room type</label>
+          <input id="room_type" list="roomTypes" required>
+          <datalist id="roomTypes"><option value="Suite"><option value="Deluxe"><option value="Standard"></datalist></div>
+        <div class="field"><label for="check_in_date">Check-in date</label>
+          <input id="check_in_date" type="date" required></div>
+        <div class="field"><label for="check_out_date">Check-out date</label>
+          <input id="check_out_date" type="date" required></div>
+        <div class="field"><label for="number_of_guests">Number of guests</label>
+          <input id="number_of_guests" type="number" min="1" required></div>
+        <div class="field"><label for="booking_status">Booking status</label>
+          <input id="booking_status" list="statuses" required>
+          <datalist id="statuses"><option value="CONFIRMED"><option value="PENDING"><option value="CANCELLED"></datalist></div>
+      </div>
+      <p id="formError" class="form-error"></p>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveBtn">Save booking</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Delete confirmation -->
+  <div id="confirmBox" class="modal hidden" role="alertdialog" aria-modal="true">
+    <div class="modal-card small">
+      <h2>Delete booking?</h2>
+      <p id="confirmText"></p>
+      <div class="actions">
+        <button class="btn btn-ghost" id="confirmNo">Keep booking</button>
+        <button class="btn btn-danger" id="confirmYes">Delete booking</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>

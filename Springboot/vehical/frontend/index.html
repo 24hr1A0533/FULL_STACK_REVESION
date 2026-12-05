@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vehicle Rental Manager</title>
+<style>
+  :root {
+    --bg: #eef1f4;
+    --surface: #ffffff;
+    --ink: #1b2430;
+    --muted: #64707d;
+    --line: #d5dbe1;
+    --accent: #0f6b66;
+    --accent-ink: #ffffff;
+    --danger: #b3382c;
+    --ok-bg: #dff3ec;
+    --ok-ink: #0d5a45;
+    --off-bg: #f6e1de;
+    --off-ink: #8a2a20;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14191f;
+      --surface: #1d252d;
+      --ink: #e8edf2;
+      --muted: #93a0ad;
+      --line: #33404c;
+      --accent: #3fb8ae;
+      --accent-ink: #0a1d1c;
+      --danger: #ec7b6e;
+      --ok-bg: #173a30;
+      --ok-ink: #7fd9b8;
+      --off-bg: #432320;
+      --off-ink: #f0a69d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header { background: var(--accent); color: var(--accent-ink); padding: 20px 24px; }
+  header h1 { margin: 0; font-size: 1.4rem; font-weight: 650; }
+  header p { margin: 2px 0 0; opacity: .85; font-size: .9rem; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 24px; grid-template-columns: 340px 1fr; align-items: start; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+  h2 { margin: 0 0 14px; font-size: 1.05rem; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin: 10px 0 4px; }
+  input, select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .check input { width: auto; }
+  .check label { margin: 0; color: var(--ink); }
+  .row { display: flex; gap: 10px; margin-top: 18px; }
+  button { font: inherit; padding: 9px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; flex: 1; }
+  button.danger { color: var(--danger); }
+  button:disabled { opacity: .5; cursor: default; }
+  .toolbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
+  .toolbar input { max-width: 260px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: .82rem; }
+  td.actions { display: flex; gap: 6px; }
+  td.actions button { padding: 5px 10px; font-size: .85rem; }
+  .badge { padding: 2px 9px; border-radius: 99px; font-size: .8rem; font-weight: 600; }
+  .badge.yes { background: var(--ok-bg); color: var(--ok-ink); }
+  .badge.no { background: var(--off-bg); color: var(--off-ink); }
+  .empty { padding: 28px 8px; color: var(--muted); text-align: center; }
+  .base { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; font-size: .85rem; color: var(--muted); }
+  .base input { flex: 1; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 6px; font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; }
+  #toast.show { opacity: 1; }
+  #toast.error { background: var(--danger); color: #fff; }
+  @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Vehicle Rental Manager</h1>
+  <p>Add, view, update and delete vehicles through your Spring Boot API.</p>
+</header>
+
+<main>
+  <section>
+    <h2 id="formTitle">Add a vehicle</h2>
+    <form id="vehicleForm" novalidate>
+      <label for="vehicleName">Vehicle name</label>
+      <input id="vehicleName" required placeholder="Swift Dzire">
+
+      <label for="brand">Brand</label>
+      <input id="brand" required placeholder="Maruti Suzuki">
+
+      <label for="registrationNumber">Registration number</label>
+      <input id="registrationNumber" required placeholder="AP39AB1234">
+
+      <label for="vehicleCategory">Category</label>
+      <select id="vehicleCategory">
+        <option>Car</option><option>Bike</option><option>SUV</option><option>Van</option><option>Truck</option>
+      </select>
+
+      <label for="rentPerDay">Rent per day (₹)</label>
+      <input id="rentPerDay" type="number" min="0" step="0.01" required placeholder="1500">
+
+      <label for="fuelType">Fuel type</label>
+      <select id="fuelType">
+        <option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option>
+      </select>
+
+      <div class="check">
+        <input id="availabilityStatus" type="checkbox" checked>
+        <label for="availabilityStatus">Available for rent</label>
+      </div>
+
+      <div class="row">
+        <button type="submit" class="primary" id="submitBtn">Add vehicle</button>
+        <button type="button" id="cancelBtn" hidden>Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <div class="base">
+      <label for="baseUrl" style="margin:0">API base URL</label>
+      <input id="baseUrl" value="http://localhost:8080/api">
+    </div>
+
+    <div class="toolbar">
+      <h2 style="margin:0">Vehicles <span id="count" style="color:var(--muted);font-weight:400"></span></h2>
+      <div style="display:flex;gap:8px">
+        <input id="search" type="search" placeholder="Search name, brand or registration">
+        <button id="refreshBtn" type="button">Refresh</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Vehicle</th><th>Brand</th><th>Registration</th>
+            <th>Category</th><th>Rent/day</th><th>Fuel</th><th>Status</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div id="empty" class="empty" hidden>No vehicles yet. Add one using the form.</div>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  // Endpoints (matching the Postman requests):
+  //   POST   {base}/conference     -> create vehicle
+  //   GET    {base}/all            -> list all vehicles
+  //   PUT    {base}/update/{id}    -> update vehicle
+  //   DELETE {base}/delete/{id}    -> delete vehicle (returns plain text)
+
+  const $ = id => document.getElementById(id);
+  const form = $('vehicleForm');
+  let vehicles = [];
+  let editingId = null;
+
+  const base = () => $('baseUrl').value.replace(/\/+$/, '');
+
+  function toast(msg, isError = false) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.className = 'show' + (isError ? ' error' : '');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => (t.className = ''), 2800);
+  }
+
+  async function request(path, options = {}) {
+    let res;
+    try {
+      res = await fetch(base() + path, options);
+    } catch (e) {
+      throw new Error('Cannot reach the server. Check it is running on the base URL and that CORS is enabled.');
+    }
+    const text = await res.text();
+    if (!res.ok) throw new Error(text || `Request failed (${res.status})`);
+    try { return JSON.parse(text); } catch { return text; }
+  }
+
+  async function loadVehicles() {
+    try {
+      vehicles = await request('/all');
+      render();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  function render() {
+    const q = $('search').value.trim().toLowerCase();
+    const list = vehicles.filter(v =>
+      [v.vehicleName, v.brand, v.registrationNumber].some(s => (s || '').toLowerCase().includes(q))
+    );
+    $('count').textContent = `(${list.length})`;
+    $('empty').hidden = list.length > 0;
+    $('empty').textContent = vehicles.length ? 'No vehicles match your search.' : 'No vehicles yet. Add one using the form.';
+
+    $('tbody').innerHTML = '';
+    for (const v of list) {
+      const tr = document.createElement('tr');
+      const cells = [v.vehicleId, v.vehicleName, v.brand, v.registrationNumber, v.vehicleCategory,
+        '₹' + Number(v.rentPerDay).toLocaleString('en-IN'), v.fuelType];
+      for (const c of cells) {
+        const td = document.createElement('td');
+        td.textContent = c ?? '';
+        tr.appendChild(td);
+      }
+      const status = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + (v.availabilityStatus ? 'yes' : 'no');
+      badge.textContent = v.availabilityStatus ? 'Available' : 'Rented out';
+      status.appendChild(badge);
+      tr.appendChild(status);
+
+      const act = document.createElement('td');
+      act.className = 'actions';
+      const edit = document.createElement('button');
+      edit.textContent = 'Edit';
+      edit.onclick = () => startEdit(v);
+      const del = document.createElement('button');
+      del.textContent = 'Delete';
+      del.className = 'danger';
+      del.onclick = () => removeVehicle(v);
+      act.append(edit, del);
+      tr.appendChild(act);
+      $('tbody').appendChild(tr);
+    }
+  }
+
+  function readForm() {
+    return {
+      vehicleName: $('vehicleName').value.trim(),
+      brand: $('brand').value.trim(),
+      registrationNumber: $('registrationNumber').value.trim(),
+      vehicleCategory: $('vehicleCategory').value,
+      rentPerDay: parseFloat($('rentPerDay').value),
+      fuelType: $('fuelType').value,
+      availabilityStatus: $('availabilityStatus').checked
+    };
+  }
+
+  function startEdit(v) {
+    editingId = v.vehicleId;
+    $('vehicleName').value = v.vehicleName;
+    $('brand').value = v.brand;
+    $('registrationNumber').value = v.registrationNumber;
+    $('vehicleCategory').value = v.vehicleCategory;
+    $('rentPerDay').value = v.rentPerDay;
+    $('fuelType').value = v.fuelType;
+    $('availabilityStatus').checked = !!v.availabilityStatus;
+    $('formTitle').textContent = `Edit vehicle #${v.vehicleId}`;
+    $('submitBtn').textContent = 'Save changes';
+    $('cancelBtn').hidden = false;
+    $('vehicleName').focus();
+  }
+
+  function resetForm() {
+    editingId = null;
+    form.reset();
+    $('availabilityStatus').checked = true;
+    $('formTitle').textContent = 'Add a vehicle';
+    $('submitBtn').textContent = 'Add vehicle';
+    $('cancelBtn').hidden = true;
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = readForm();
+    if (!data.vehicleName || !data.brand || !data.registrationNumber || isNaN(data.rentPerDay)) {
+      toast('Fill in name, brand, registration number and rent per day.', true);
+      return;
+    }
+    $('submitBtn').disabled = true;
+    try {
+      const options = {
+        method: editingId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      };
+      await request(editingId ? `/update/${editingId}` : '/conference', options);
+      toast(editingId ? 'Vehicle updated.' : 'Vehicle added.');
+      resetForm();
+      await loadVehicles();
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      $('submitBtn').disabled = false;
+    }
+  });
+
+  async function removeVehicle(v) {
+    if (!confirm(`Delete ${v.vehicleName} (${v.registrationNumber})?`)) return;
+    try {
+      const msg = await request(`/delete/${v.vehicleId}`, { method: 'DELETE' });
+      toast(typeof msg === 'string' && msg ? msg : 'Vehicle deleted.');
+      if (editingId === v.vehicleId) resetForm();
+      await loadVehicles();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  $('cancelBtn').onclick = resetForm;
+  $('refreshBtn').onclick = loadVehicles;
+  $('search').addEventListener('input', render);
+  $('baseUrl').addEventListener('change', loadVehicles);
+
+  loadVehicles();
+</script>
+</body>
+</html>

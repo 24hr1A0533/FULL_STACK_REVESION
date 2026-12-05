@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artifact Registry</title>
+<style>
+  :root{
+    --paper:#ede9df; --card:#f8f6f0; --ink:#1d2a2e; --muted:#667276;
+    --line:#cfc9ba; --nile:#1f5c5a; --nile-dark:#164342; --clay:#a8452f; --gold:#b58a2b;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--paper:#14201f; --card:#1b2b2a; --ink:#ece7da; --muted:#98a5a3; --line:#34484622; --nile:#5fb3ac; --nile-dark:#7cc7c0; --clay:#e0836c; --gold:#d6ae52;}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5}
+  header{padding:40px 24px 24px;max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  h1{font-family:var(--serif);font-weight:600;font-size:2.4rem;margin:0;letter-spacing:-.01em}
+  header p{margin:4px 0 0;color:var(--muted);max-width:46ch}
+  main{max-width:1100px;margin:0 auto;padding:0 24px 64px;display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start}
+  @media (max-width:860px){main{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px}
+  .panel h2{font-family:var(--serif);font-size:1.25rem;margin:0 0 14px}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 4px}
+  input,select{width:100%;padding:9px 10px;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px}
+  input:focus,select:focus,button:focus-visible{outline:2px solid var(--nile);outline-offset:1px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{font:inherit;cursor:pointer;border-radius:4px;border:1px solid var(--nile);padding:9px 16px}
+  .primary{background:var(--nile);color:#fff}
+  .primary:hover{background:var(--nile-dark)}
+  .ghost{background:transparent;color:var(--nile)}
+  .ghost:hover{background:rgba(31,92,90,.1)}
+  .danger{color:var(--clay);border-color:var(--clay);background:transparent}
+  .danger:hover{background:rgba(168,69,47,.1)}
+  .actions{display:flex;gap:10px;margin-top:20px}
+  .toolbar{display:flex;gap:10px;margin-bottom:14px}
+  .toolbar input{flex:1}
+  .list{display:grid;gap:12px}
+  .item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:6px;padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:8px 16px}
+  .item h3{font-family:var(--serif);font-size:1.15rem;margin:0}
+  .code{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;color:var(--muted)}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem;color:var(--muted);margin-top:6px}
+  .meta b{color:var(--ink);font-weight:600}
+  .value{font-family:var(--serif);font-size:1.15rem;text-align:right;color:var(--nile)}
+  .item-actions{grid-column:1/-1;display:flex;gap:8px}
+  .item-actions button{padding:5px 12px;font-size:.85rem}
+  .empty{padding:36px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:6px}
+  details{margin-top:18px;font-size:.85rem;color:var(--muted)}
+  details summary{cursor:pointer}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .2s}
+  #toast.show{opacity:1}
+  #toast.err{background:var(--clay);color:#fff}
+  @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Artifact Registry</h1>
+    <p>Record, update and retire museum artifacts stored in your API.</p>
+  </div>
+  <button class="ghost" id="refresh">Reload list</button>
+</header>
+
+<main>
+  <section class="panel">
+    <h2 id="formTitle">Add artifact</h2>
+    <form id="form" autocomplete="off">
+      <label for="artifactName">Name</label>
+      <input id="artifactName" required>
+      <label for="artifactCode">Code</label>
+      <input id="artifactCode" required placeholder="ART13200871">
+      <label for="historicalPeriod">Historical period</label>
+      <input id="historicalPeriod" required placeholder="Ptolemaic Period">
+      <div class="row">
+        <div><label for="originCountry">Origin country</label><input id="originCountry" required></div>
+        <div><label for="artifactCategory">Category</label>
+          <select id="artifactCategory" required>
+            <option>Inscription</option><option>Sculpture</option><option>Pottery</option>
+            <option>Jewellery</option><option>Manuscript</option><option>Tool</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div><label for="acquisitionDate">Acquisition date</label><input id="acquisitionDate" type="date" required></div>
+        <div><label for="estimatedValue">Estimated value</label><input id="estimatedValue" type="number" min="0" required></div>
+      </div>
+      <div class="actions">
+        <button class="primary" type="submit" id="saveBtn">Save artifact</button>
+        <button class="ghost" type="button" id="cancelBtn" hidden>Cancel edit</button>
+      </div>
+    </form>
+
+    <details>
+      <summary>API endpoints</summary>
+      <label for="cfgBase">Base URL</label><input id="cfgBase">
+      <label for="cfgList">List (GET)</label><input id="cfgList">
+      <label for="cfgCreate">Create (POST)</label><input id="cfgCreate">
+      <label for="cfgUpdate">Update (PUT, use :id)</label><input id="cfgUpdate">
+      <label for="cfgDelete">Delete (DELETE, use :id)</label><input id="cfgDelete">
+      <div class="actions"><button class="ghost" type="button" id="cfgSave">Apply endpoints</button></div>
+    </details>
+  </section>
+
+  <section>
+    <div class="toolbar"><input id="search" type="search" placeholder="Search by name, code, period or country"></div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+  // ---- Endpoint configuration (edit here or in the "API endpoints" panel) ----
+  const DEFAULTS = {
+    base:   "http://localhost:6060",
+    list:   "/api/all",
+    create: "/api/conference",
+    update: "/api/update/:id",
+    del:    "/api/delete/:id"
+  };
+  let cfg = { ...DEFAULTS };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem("artifactCfg") || "{}")); } catch (e) {}
+
+  const FIELDS = ["artifactName","artifactCode","historicalPeriod","originCountry","artifactCategory","acquisitionDate","estimatedValue"];
+  const $ = id => document.getElementById(id);
+  let items = [];
+  let editingId = null;
+
+  const url = (path, id) => cfg.base.replace(/\/$/, "") + path.replace(":id", id ?? "");
+
+  function toast(msg, isErr) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.className = "show" + (isErr ? " err" : "");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.className = "", 2800);
+  }
+
+  async function api(method, path, id, body) {
+    const res = await fetch(url(path, id), {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const text = await res.text();
+    if (!res.ok) throw new Error(text || res.status + " " + res.statusText);
+    try { return JSON.parse(text); } catch { return text; }
+  }
+
+  async function load() {
+    try {
+      const data = await api("GET", cfg.list);
+      items = Array.isArray(data) ? data : (data.content || data.data || []);
+      render();
+    } catch (e) {
+      items = [];
+      render();
+      toast("Could not load artifacts. Check the endpoint and that the server allows CORS.", true);
+    }
+  }
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const money = v => isNaN(Number(v)) ? esc(v) : Number(v).toLocaleString("en-IN");
+
+  function render() {
+    const q = $("search").value.trim().toLowerCase();
+    const shown = items.filter(a => !q || [a.artifactName,a.artifactCode,a.historicalPeriod,a.originCountry]
+      .some(v => String(v ?? "").toLowerCase().includes(q)));
+    const list = $("list");
+    if (!shown.length) {
+      list.innerHTML = `<div class="empty">${items.length ? "No artifacts match your search." : "No artifacts yet. Add the first one using the form."}</div>`;
+      return;
+    }
+    list.innerHTML = shown.map(a => `
+      <article class="item">
+        <div>
+          <h3>${esc(a.artifactName)}</h3>
+          <span class="code">${esc(a.artifactCode)} · ID ${esc(a.artifactId)}</span>
+          <div class="meta">
+            <span><b>${esc(a.historicalPeriod)}</b></span>
+            <span>${esc(a.originCountry)}</span>
+            <span>${esc(a.artifactCategory)}</span>
+            <span>Acquired ${esc(a.acquisitionDate)}</span>
+          </div>
+        </div>
+        <div class="value">₹${money(a.estimatedValue)}</div>
+        <div class="item-actions">
+          <button class="ghost" data-edit="${esc(a.artifactId)}">Edit</button>
+          <button class="danger" data-del="${esc(a.artifactId)}">Delete</button>
+        </div>
+      </article>`).join("");
+  }
+
+  function resetForm() {
+    editingId = null;
+    $("form").reset();
+    $("formTitle").textContent = "Add artifact";
+    $("saveBtn").textContent = "Save artifact";
+    $("cancelBtn").hidden = true;
+  }
+
+  $("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const body = {};
+    FIELDS.forEach(f => body[f] = $(f).value.trim());
+    try {
+      if (editingId !== null) {
+        await api("PUT", cfg.update, editingId, body);
+        toast("Artifact updated");
+      } else {
+        await api("POST", cfg.create, null, body);
+        toast("Artifact added");
+      }
+      resetForm();
+      load();
+    } catch (err) {
+      toast("Save failed: " + err.message, true);
+    }
+  });
+
+  $("cancelBtn").addEventListener("click", resetForm);
+  $("refresh").addEventListener("click", load);
+  $("search").addEventListener("input", render);
+
+  $("list").addEventListener("click", async e => {
+    const editId = e.target.dataset.edit, delId = e.target.dataset.del;
+    if (editId) {
+      const a = items.find(x => String(x.artifactId) === editId);
+      if (!a) return;
+      FIELDS.forEach(f => { if ($(f)) $(f).value = a[f] ?? ""; });
+      editingId = a.artifactId;
+      $("formTitle").textContent = "Edit artifact " + a.artifactId;
+      $("saveBtn").textContent = "Update artifact";
+      $("cancelBtn").hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    if (delId) {
+      if (!confirm("Delete artifact " + delId + "? This cannot be undone.")) return;
+      try {
+        await api("DELETE", cfg.del, delId);
+        toast("Artifact deleted");
+        load();
+      } catch (err) {
+        toast("Delete failed: " + err.message, true);
+      }
+    }
+  });
+
+  // Endpoint settings panel
+  const map = { cfgBase:"base", cfgList:"list", cfgCreate:"create", cfgUpdate:"update", cfgDelete:"del" };
+  Object.entries(map).forEach(([id, key]) => $(id).value = cfg[key]);
+  $("cfgSave").addEventListener("click", () => {
+    Object.entries(map).forEach(([id, key]) => cfg[key] = $(id).value.trim());
+    try { localStorage.setItem("artifactCfg", JSON.stringify(cfg)); } catch (e) {}
+    toast("Endpoints applied");
+    load();
+  });
+
+  // Default acquisition date to today
+  $("acquisitionDate").valueAsDate = new Date();
+  load();
+</script>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conference Rooms</title>
+<style>
+  :root {
+    --bg: #eef2f1;
+    --surface: #ffffff;
+    --ink: #17302e;
+    --muted: #5d7472;
+    --line: #d3dedc;
+    --accent: #0f766e;
+    --accent-ink: #ffffff;
+    --danger: #b3261e;
+    --ok-bg: #d9f2e6;
+    --ok-ink: #14573a;
+    --busy-bg: #fbe3e0;
+    --busy-ink: #8a1f17;
+    --other-bg: #e8ecf3;
+    --other-ink: #34425c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1a19;
+      --surface: #172625;
+      --ink: #e4efed;
+      --muted: #93aaa7;
+      --line: #2b403e;
+      --accent: #3cc2b4;
+      --accent-ink: #062321;
+      --danger: #ff8a80;
+      --ok-bg: #1b4634;
+      --ok-ink: #aef0cf;
+      --busy-bg: #4f2320;
+      --busy-ink: #ffc2bc;
+      --other-bg: #2a3347;
+      --other-ink: #c6d2ea;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    padding: 28px 24px 8px;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: end;
+    justify-content: space-between;
+  }
+  h1 { margin: 0; font-size: 1.9rem; letter-spacing: -0.01em; }
+  header p { margin: 2px 0 0; color: var(--muted); }
+  .api-box { display: flex; gap: 8px; align-items: center; }
+  .api-box label { font-size: .85rem; color: var(--muted); }
+  .api-box input { width: 240px; }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 24px 48px;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .panel h2 { margin: 0 0 14px; font-size: 1.1rem; }
+
+  form { display: grid; gap: 12px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label.field { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); }
+  input, select {
+    font: inherit;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 10px;
+    width: 100%;
+  }
+  input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .actions { display: flex; gap: 8px; margin-top: 4px; }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+  }
+  button.primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  button.danger { color: var(--danger); border-color: var(--danger); }
+  button:hover { filter: brightness(1.08); }
+
+  .toolbar { display: flex; gap: 8px; margin-bottom: 14px; }
+  .toolbar input { flex: 1; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-weight: 600; color: var(--muted); font-size: .82rem; }
+  td.id { color: var(--muted); }
+  td .sub { display: block; color: var(--muted); font-size: .8rem; }
+  td.btns { display: flex; gap: 6px; }
+  td.btns button { padding: 4px 10px; font-size: .85rem; }
+
+  .badge { padding: 2px 9px; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+  .badge.available { background: var(--ok-bg); color: var(--ok-ink); }
+  .badge.booked, .badge.occupied { background: var(--busy-bg); color: var(--busy-ink); }
+  .badge.other { background: var(--other-bg); color: var(--other-ink); }
+
+  .empty { text-align: center; color: var(--muted); padding: 32px 0; }
+
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 10px 18px;
+    border-radius: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    max-width: 90vw;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.error { background: var(--danger); color: #fff; }
+  @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Conference rooms</h1>
+    <p>Add, edit and remove rooms.</p>
+  </div>
+  <div class="api-box">
+    <label for="baseUrl">API base URL</label>
+    <input id="baseUrl" value="http://localhost:9001/api">
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <h2 id="formTitle">Add a room</h2>
+    <form id="roomForm">
+      <input type="hidden" id="roomId">
+      <div class="row">
+        <label class="field">Room name
+          <input id="roomName" required placeholder="livine">
+        </label>
+        <label class="field">Room number
+          <input id="roomNumber" required placeholder="103">
+        </label>
+      </div>
+      <div class="row">
+        <label class="field">Building
+          <input id="buildingName" required placeholder="salar">
+        </label>
+        <label class="field">Floor
+          <input id="floorNumber" type="number" required min="0">
+        </label>
+      </div>
+      <div class="row">
+        <label class="field">Seats
+          <input id="seatingCapacity" type="number" required min="1">
+        </label>
+        <label class="field">Hourly charge
+          <input id="hourlyCharge" type="number" step="0.01" required min="0">
+        </label>
+      </div>
+      <label class="field">Equipment (comma separated)
+        <input id="equipmentAvailable" placeholder="fridge,tv,ac">
+      </label>
+      <label class="field">Status
+        <select id="roomStatus">
+          <option value="available">available</option>
+          <option value="booked">booked</option>
+          <option value="maintenance">maintenance</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button type="submit" class="primary" id="saveBtn">Add room</button>
+        <button type="button" id="cancelBtn" hidden>Cancel edit</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Rooms</h2>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Filter by name, building or status">
+      <button type="button" id="refreshBtn">Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Room</th><th>Building</th><th>Seats</th>
+            <th>Equipment</th><th>Rate / hr</th><th>Status</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" hidden>No rooms yet. Add one on the left.</div>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  // ---- Endpoints (match your Postman requests) ----
+  // POST   {base}/conference
+  // PUT    {base}/update/{id}
+  // DELETE {base}/delete/{id}
+  // GET    {base}/all
+  const LIST_PATH = "/all";
+
+  const $ = (id) => document.getElementById(id);
+  const fields = ["roomName","roomNumber","buildingName","floorNumber","seatingCapacity",
+                  "equipmentAvailable","hourlyCharge","roomStatus"];
+  let rooms = [];
+
+  const base = () => $("baseUrl").value.replace(/\/+$/, "");
+
+  function toast(msg, isError = false) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.className = "show" + (isError ? " error" : "");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => (t.className = ""), 3000);
+  }
+
+  async function request(path, options = {}) {
+    const res = await fetch(base() + path, {
+      headers: { "Content-Type": "application/json" },
+      ...options
+    });
+    const text = await res.text();
+    if (!res.ok) throw new Error(text || `Request failed (${res.status})`);
+    try { return JSON.parse(text); } catch { return text; }
+  }
+
+  // ---- Load & render ----
+  async function loadRooms() {
+    try {
+      const data = await request(LIST_PATH);
+      rooms = Array.isArray(data) ? data : [];
+      render();
+    } catch (e) {
+      rooms = [];
+      render();
+      toast("Could not load rooms: " + e.message, true);
+    }
+  }
+
+  function badgeClass(status) {
+    const s = (status || "").toLowerCase();
+    return s === "available" ? "available"
+         : s === "booked" || s === "occupied" ? "booked" : "other";
+  }
+
+  function render() {
+    const q = $("search").value.trim().toLowerCase();
+    const list = rooms.filter(r =>
+      !q || [r.roomName, r.buildingName, r.roomStatus, r.roomNumber]
+        .some(v => String(v ?? "").toLowerCase().includes(q)));
+
+    const tbody = $("tbody");
+    tbody.innerHTML = "";
+    $("empty").hidden = list.length > 0;
+
+    list.forEach(r => {
+      const tr = document.createElement("tr");
+      const cell = (html, cls) => {
+        const td = document.createElement("td");
+        if (cls) td.className = cls;
+        td.innerHTML = html;
+        tr.appendChild(td);
+        return td;
+      };
+      cell(esc(r.roomId), "id");
+      cell(`${esc(r.roomName)}<span class="sub">No. ${esc(r.roomNumber)}</span>`);
+      cell(`${esc(r.buildingName)}<span class="sub">Floor ${esc(r.floorNumber)}</span>`);
+      cell(esc(r.seatingCapacity));
+      cell(esc(r.equipmentAvailable));
+      cell("₹" + Number(r.hourlyCharge ?? 0).toFixed(2));
+      cell(`<span class="badge ${badgeClass(r.roomStatus)}">${esc(r.roomStatus)}</span>`);
+      const actions = cell("", "btns");
+      const edit = document.createElement("button");
+      edit.textContent = "Edit";
+      edit.onclick = () => startEdit(r);
+      const del = document.createElement("button");
+      del.textContent = "Delete";
+      del.className = "danger";
+      del.onclick = () => removeRoom(r);
+      actions.append(edit, del);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function esc(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // ---- Form ----
+  function readForm() {
+    return {
+      roomName: $("roomName").value.trim(),
+      roomNumber: $("roomNumber").value.trim(),
+      buildingName: $("buildingName").value.trim(),
+      floorNumber: Number($("floorNumber").value),
+      seatingCapacity: Number($("seatingCapacity").value),
+      equipmentAvailable: $("equipmentAvailable").value.trim(),
+      hourlyCharge: Number($("hourlyCharge").value),
+      roomStatus: $("roomStatus").value
+    };
+  }
+
+  function resetForm() {
+    $("roomForm").reset();
+    $("roomId").value = "";
+    $("formTitle").textContent = "Add a room";
+    $("saveBtn").textContent = "Add room";
+    $("cancelBtn").hidden = true;
+  }
+
+  function startEdit(r) {
+    $("roomId").value = r.roomId;
+    fields.forEach(f => {
+      const el = $(f);
+      if (f === "roomStatus" && ![...el.options].some(o => o.value === r[f])) {
+        el.add(new Option(r[f], r[f]));
+      }
+      el.value = r[f] ?? "";
+    });
+    $("formTitle").textContent = `Edit room #${r.roomId}`;
+    $("saveBtn").textContent = "Save changes";
+    $("cancelBtn").hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $("roomForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = $("roomId").value;
+    const body = readForm();
+    try {
+      if (id) {
+        await request(`/update/${id}`, {
+          method: "PUT",
+          body: JSON.stringify({ roomId: Number(id), ...body })
+        });
+        toast("Changes saved");
+      } else {
+        await request("/conference", { method: "POST", body: JSON.stringify(body) });
+        toast("Room added");
+      }
+      resetForm();
+      loadRooms();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
+
+  async function removeRoom(r) {
+    if (!confirm(`Delete room "${r.roomName}" (#${r.roomId})?`)) return;
+    try {
+      await request(`/delete/${r.roomId}`, { method: "DELETE" });
+      toast("Room deleted");
+      loadRooms();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  $("cancelBtn").onclick = resetForm;
+  $("refreshBtn").onclick = loadRooms;
+  $("search").addEventListener("input", render);
+  $("baseUrl").addEventListener("change", loadRooms);
+
+  loadRooms();
+</script>
+</body>
+</html>

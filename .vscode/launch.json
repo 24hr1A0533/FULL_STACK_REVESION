@@ -3,6 +3,13 @@
   "configurations": [
     {
       "type": "java",
+      "name": "T8",
+      "request": "launch",
+      "mainClass": "Day13.T8",
+      "projectName": "FULL_STACK_REVESION_ffba7665"
+    },
+    {
+      "type": "java",
       "name": "D12T7",
       "request": "launch",
       "mainClass": "Day12.D12T7",

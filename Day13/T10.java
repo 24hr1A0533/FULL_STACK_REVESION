@@ -1,3 +1,5 @@
+package Day13;
+
 public class T10 {
     public static void main(String[] args) {
         int n = 5;

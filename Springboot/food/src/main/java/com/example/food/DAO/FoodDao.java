@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import com.example.food.Model.FoodEntity;
 import com.example.food.Repository.FoodRepository;
 
-@Component 
+          @Component 
 public class FoodDao {
   private final FoodRepository repository;
 

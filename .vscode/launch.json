@@ -3,6 +3,20 @@
   "configurations": [
     {
       "type": "java",
+      "name": "BubbleSort",
+      "request": "launch",
+      "mainClass": "Sorting.BubbleSort",
+      "projectName": "FULL_STACK_REVESION_ffba7665"
+    },
+    {
+      "type": "java",
+      "name": "LibraryApplication",
+      "request": "launch",
+      "mainClass": "com.example.library.LibraryApplication",
+      "projectName": "com.example-library"
+    },
+    {
+      "type": "java",
       "name": "T16",
       "request": "launch",
       "mainClass": "Day13.T16",

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Records</title>
+<style>
+  :root {
+    --bg: #f3f5f4;
+    --surface: #ffffff;
+    --ink: #17302b;
+    --muted: #5d7570;
+    --line: #d5dedb;
+    --accent: #0f6b5c;
+    --accent-ink: #ffffff;
+    --danger: #b3382c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101a18;
+      --surface: #172421;
+      --ink: #e4efec;
+      --muted: #8fa8a2;
+      --line: #2a3d39;
+      --accent: #4cc3ac;
+      --accent-ink: #0b1f1b;
+      --danger: #ff8a7a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.75rem; margin: 0 0 4px; font-weight: 650; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .panel h2 { font-size: 1rem; margin: 0 0 14px; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font: inherit;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: 10px 16px;
+    font-weight: 600;
+  }
+  button.add { width: 100%; }
+  button.ghost { background: transparent; color: var(--accent); }
+  button:disabled { opacity: .6; cursor: wait; }
+
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .bar h2 { margin: 0; }
+  .count { color: var(--muted); font-size: .9rem; }
+  .tools { display: flex; gap: 8px; align-items: center; }
+  .tools input { margin: 0; width: 180px; padding: 7px 10px; }
+  .tools button { padding: 7px 12px; }
+
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: .85rem; color: var(--muted); font-weight: 600; }
+  td.id { color: var(--muted); width: 56px; }
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: .85rem;
+  }
+  .state { padding: 28px 8px; color: var(--muted); text-align: center; }
+  .state.error { color: var(--danger); }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: var(--ink); color: var(--bg);
+    padding: 10px 18px; border-radius: 8px;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  #toast.show { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Student records</h1>
+  <p class="sub">Add students and view the list from your Spring Boot API.</p>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>Add a student</h2>
+      <form id="form" autocomplete="off">
+        <label for="studentname">Name</label>
+        <input id="studentname" required placeholder="Reshma banu">
+
+        <label for="studentage">Age</label>
+        <input id="studentage" type="number" min="1" max="120" required placeholder="21">
+
+        <label for="department">Department</label>
+        <input id="department" required placeholder="ece">
+
+        <button class="add" type="submit" id="addBtn">Add student</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="bar">
+        <div>
+          <h2>Students</h2>
+          <span class="count" id="count"></span>
+        </div>
+        <div class="tools">
+          <input id="search" type="search" placeholder="Search" aria-label="Search students">
+          <button class="ghost" id="refresh" type="button">Refresh</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Age</th><th>Department</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="state" id="state" hidden></div>
+    </section>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+  // Change this if your server runs elsewhere
+  const BASE_URL = "http://localhost:8080";
+
+  const rowsEl = document.getElementById("rows");
+  const stateEl = document.getElementById("state");
+  const countEl = document.getElementById("count");
+  const searchEl = document.getElementById("search");
+  const addBtn = document.getElementById("addBtn");
+  const toastEl = document.getElementById("toast");
+  let students = [];
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    setTimeout(() => toastEl.classList.remove("show"), 2500);
+  }
+
+  function showState(msg, isError) {
+    stateEl.textContent = msg;
+    stateEl.className = "state" + (isError ? " error" : "");
+    stateEl.hidden = !msg;
+  }
+
+  function render() {
+    const q = searchEl.value.trim().toLowerCase();
+    const list = students.filter(s =>
+      !q || [s.studentname, s.department, s.studentid, s.studentage]
+        .some(v => String(v).toLowerCase().includes(q))
+    );
+    rowsEl.innerHTML = "";
+    list.forEach(s => {
+      const tr = document.createElement("tr");
+      const cells = [s.studentid, s.studentname, s.studentage, s.department];
+      cells.forEach((val, i) => {
+        const td = document.createElement("td");
+        if (i === 0) td.className = "id";
+        if (i === 3) {
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = val;
+          td.appendChild(tag);
+        } else {
+          td.textContent = val;
+        }
+        tr.appendChild(td);
+      });
+      rowsEl.appendChild(tr);
+    });
+    countEl.textContent = students.length + (students.length === 1 ? " student" : " students");
+    showState(list.length ? "" : (students.length ? "No students match your search." : "No students yet. Add the first one."));
+  }
+
+  async function loadStudents() {
+    showState("Loading students...");
+    try {
+      const res = await fetch(BASE_URL + "/api/details");
+      if (!res.ok) throw new Error("Server returned " + res.status);
+      students = await res.json();
+      render();
+    } catch (err) {
+      students = [];
+      rowsEl.innerHTML = "";
+      countEl.textContent = "";
+      showState("Could not load students. Check that the server is running on " + BASE_URL + " and that CORS is enabled.", true);
+    }
+  }
+
+  document.getElementById("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const payload = {
+      studentname: document.getElementById("studentname").value.trim(),
+      studentage: Number(document.getElementById("studentage").value),
+      department: document.getElementById("department").value.trim()
+    };
+    addBtn.disabled = true;
+    try {
+      const res = await fetch(BASE_URL + "/api/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("Server returned " + res.status);
+      const saved = await res.json();
+      toast("Added " + saved.studentname);
+      e.target.reset();
+      await loadStudents();
+    } catch (err) {
+      toast("Could not add student: " + err.message);
+    } finally {
+      addBtn.disabled = false;
+    }
+  });
+
+  searchEl.addEventListener("input", render);
+  document.getElementById("refresh").addEventListener("click", loadStudents);
+  loadStudents();
+</script>
+</body>
+</html>

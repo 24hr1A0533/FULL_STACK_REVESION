@@ -3,6 +3,20 @@
   "configurations": [
     {
       "type": "java",
+      "name": "Plaindrome",
+      "request": "launch",
+      "mainClass": "TwoPointers.Plaindrome",
+      "projectName": "FULL_STACK_REVESION_ffba7665"
+    },
+    {
+      "type": "java",
+      "name": "BinarySearch",
+      "request": "launch",
+      "mainClass": "Sorting.BinarySearch",
+      "projectName": "FULL_STACK_REVESION_ffba7665"
+    },
+    {
+      "type": "java",
       "name": "BubbleSort",
       "request": "launch",
       "mainClass": "Sorting.BubbleSort",

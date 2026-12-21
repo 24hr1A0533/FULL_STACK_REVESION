@@ -1,5 +1,5 @@
 package Sorting;
-public class Main {
+public class MergSort {
     static void mergeSort(int[] arr, int left, int right) {
         if (left < right) {
             int mid = left + (right - left) / 2;

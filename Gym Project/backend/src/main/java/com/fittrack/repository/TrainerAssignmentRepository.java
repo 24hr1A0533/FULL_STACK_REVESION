@@ -1,0 +1,2 @@
+package com.fittrack.repository; import com.fittrack.entity.TrainerAssignment; import org.springframework.data.jpa.repository.JpaRepository; import java.util.List;
+public interface TrainerAssignmentRepository extends JpaRepository<TrainerAssignment,Long>{ List<TrainerAssignment> findByMemberIdAndStatus(Long memberId,String status); List<TrainerAssignment> findByTrainerIdAndStatus(Long trainerId,String status); }

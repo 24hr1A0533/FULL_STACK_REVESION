@@ -1,0 +1,7 @@
+package com.fittrack.service;
+import com.fittrack.repository.*; import org.springframework.stereotype.Service; import java.time.LocalDate; import java.util.*;
+@Service public class DashboardService {
+ private final MemberRepository mr; private final TrainerRepository tr; private final MembershipRepository ms; private final AttendanceRepository ar; private final PaymentRepository pr;
+ public DashboardService(MemberRepository mr,TrainerRepository tr,MembershipRepository ms,AttendanceRepository ar,PaymentRepository pr){this.mr=mr;this.tr=tr;this.ms=ms;this.ar=ar;this.pr=pr;}
+ public Map<String,Object> metrics(){LocalDate today=LocalDate.now();LocalDate start=today.withDayOfMonth(1);double revenue=pr.findByPaymentDateBetween(start,today).stream().filter(p->"SUCCESS".equals(p.getPaymentStatus())).mapToDouble(p->p.getAmount()==null?0:p.getAmount()).sum();double pending=pr.findAll().stream().mapToDouble(p->p.getRemainingBalance()==null?0:p.getRemainingBalance()).sum();Map<String,Object>d=new LinkedHashMap<>();d.put("totalMembers",mr.count());d.put("activeMembers",mr.findByStatus("ACTIVE").size());d.put("expiredMembers",ms.findAll().stream().filter(m->"EXPIRED".equals(m.getStatus())).count());d.put("totalTrainers",tr.count());d.put("todayAttendance",ar.findByDate(today).size());d.put("monthlyRevenue",revenue);d.put("pendingPayments",pending);d.put("recentMembers",mr.findAll().stream().limit(5).toList());return d;}
+}

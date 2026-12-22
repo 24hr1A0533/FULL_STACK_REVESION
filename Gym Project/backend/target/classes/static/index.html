@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FitTrack - Gym Management</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <h1><span>F</span> FitTrack</h1>
+    <nav>
+      <button class="nav active" data-page="dashboard">Dashboard</button>
+      <button class="nav" data-page="members">Members</button>
+      <button class="nav" data-page="trainers">Trainers</button>
+      <button class="nav" data-page="memberships">Memberships</button>
+      <button class="nav" data-page="attendance">Attendance</button>
+      <button class="nav" data-page="payments">Payments</button>
+      <button class="nav" data-page="workouts">Workouts</button>
+    </nav>
+  </aside>
+  <main>
+    <header><div><p class="eyebrow">FITNESS CENTER</p><h2 id="page-title">Dashboard</h2></div><div class="profile">Admin <button id="logout" title="Logout">×</button></div></header>
+    <section id="content"></section>
+  </main>
+  <dialog id="form-dialog"><form id="crud-form" method="dialog"></form></dialog>
+  <script src="/js/app.js"></script>
+</body>
+</html>

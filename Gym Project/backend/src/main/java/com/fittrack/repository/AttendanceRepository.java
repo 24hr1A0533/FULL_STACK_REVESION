@@ -1,0 +1,2 @@
+package com.fittrack.repository; import com.fittrack.entity.Attendance; import org.springframework.data.jpa.repository.JpaRepository; import java.time.*; import java.util.*;
+public interface AttendanceRepository extends JpaRepository<Attendance,Long>{ Optional<Attendance> findByMemberIdAndDateAndCheckOutIsNull(Long memberId,LocalDate date); List<Attendance> findByMemberId(Long memberId); List<Attendance> findByDate(LocalDate date); }

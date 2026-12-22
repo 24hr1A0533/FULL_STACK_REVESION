@@ -1,0 +1,4 @@
+package com.fittrack.controller;
+import com.fittrack.entity.Attendance; import com.fittrack.service.AttendanceService; import org.springframework.http.*; import org.springframework.web.bind.annotation.*; import java.util.*;
+@RestController @RequestMapping("/api/attendance") @CrossOrigin
+public class AttendanceController { private final AttendanceService s; public AttendanceController(AttendanceService s){this.s=s;} @PostMapping("/check-in") public ResponseEntity<Attendance> checkIn(@RequestBody Map<String,Long> b){return ResponseEntity.status(HttpStatus.CREATED).body(s.checkIn(b.get("memberId")));} @PutMapping("/{id}/check-out") public Attendance checkOut(@PathVariable Long id){return s.checkOut(id);} @GetMapping public List<Attendance> all(){return s.findAll();} @GetMapping("/member/{id}") public List<Attendance> member(@PathVariable Long id){return s.findByMember(id);} }
